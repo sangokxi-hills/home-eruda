@@ -1,0 +1,14 @@
+# https://home.eruda.kr/robots.txt
+# 산곡역 자이힐스테이트 하늘채 — 분양 안내 사이트
+
+User-agent: *
+Allow: /
+
+# 네이버·다음 검색 로봇도 동일하게 전체 허용
+User-agent: Yeti
+Allow: /
+
+User-agent: Daumoa
+Allow: /
+
+Sitemap: https://home.eruda.kr/sitemap.xml

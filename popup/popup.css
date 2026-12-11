@@ -1,0 +1,222 @@
+/* ==========================================================================
+   산곡역 자이힐스테이트 & 하늘채 — 진입 팝업 2종
+   (① 계약고객 무상제공품목 ② 아파트 선택의 기준)
+   시안 2026-12-11 · 적용 전 사용자 컨펌 필수 (라이브 반영 금지)
+   ========================================================================== */
+
+/* 페이지 전역: 스크롤 잠금 + 폼 포커스 하이라이트 */
+html.xi-lock,
+html.xi-lock body{overflow:hidden !important}
+.xi-focus{
+  outline:3px solid rgba(0,145,198,.55) !important;
+  outline-offset:2px !important;
+  border-color:#0091c6 !important;
+  transition:outline-color .3s ease, border-color .3s ease;
+}
+
+.xi-pop{
+  --xi-nav:#002a46;
+  --xi-ink:#0a0d12;
+  --xi-sky:#e0f0ff;
+  --xi-cream:#f9f3e3;
+  --xi-accent:#23b6f5;
+  --xi-accent2:#0f8cc8;
+  --xi-blue:#0091c6;
+  --xi-navy2:#0a2747;
+  --xi-bar:#2b2e33;
+  --xiw:min(350px, calc(100vw - 36px));
+
+  position:fixed; inset:0; z-index:200;
+  display:flex; flex-direction:column;
+  font-family:"Pretendard", system-ui, "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+  font-weight:400; letter-spacing:-.02em; color:var(--xi-ink); text-align:left;
+  -webkit-font-smoothing:antialiased;
+}
+.xi-pop[hidden]{display:none}
+.xi-pop *,.xi-pop *::before,.xi-pop *::after{box-sizing:border-box}
+.xi-pop ul{list-style:none; margin:0; padding:0}
+.xi-pop p{margin:0}
+.xi-pop svg{overflow:visible}
+
+.xi-pop__bg{
+  position:absolute; inset:0;
+  background:rgba(4,8,14,.58);
+  -webkit-backdrop-filter:blur(6px) saturate(.92);
+  backdrop-filter:blur(6px) saturate(.92);
+  animation:xi-fade .25s ease both;
+}
+.xi-pop__in{
+  position:relative; z-index:1; flex:1;
+  display:flex; flex-direction:column; justify-content:center;
+  min-height:0; overflow-y:auto; overscroll-behavior:contain;
+  padding:calc(16px + env(safe-area-inset-top)) 0 calc(12px + env(safe-area-inset-bottom));
+}
+
+/* ---------- 카드 슬롯 (× 포함) ---------- */
+.xi-pop .xi-slot{
+  position:relative; flex:0 0 auto; width:var(--xiw);
+  padding-top:32px; scroll-snap-align:center;
+  display:flex;
+}
+.xi-pop .xi-slot[hidden]{display:none}
+
+.xi-pop .xi-x{
+  position:absolute; top:2px; right:0;
+  width:28px; height:28px; border:0; padding:0; margin:0;
+  border-radius:3px; background:#343434;
+  display:grid; place-items:center; cursor:pointer;
+  transition:background .2s ease;
+}
+.xi-pop .xi-x:hover{background:#4d4d4d}
+.xi-pop .xi-x svg{width:14px; height:14px; display:block}
+.xi-pop .xi-x svg path{stroke:#fff; stroke-width:1.9; stroke-linecap:round; fill:none}
+
+/* ---------- 카드 ---------- */
+.xi-pop .xi-card{
+  position:relative; display:flex; flex-direction:column; width:100%;
+  background:var(--xi-nav); border-radius:12px; overflow:hidden;
+  box-shadow:0 26px 60px -24px rgba(0,0,0,.7);
+}
+.xi-pop .xi-card__frame{
+  position:relative; flex:1; min-height:0;
+  display:flex; flex-direction:column;
+  margin:12px 12px 13px; padding:0 24px 22px;
+  border:1px solid rgba(255,255,255,.92);
+  border-radius:26px 12px 12px 12px;
+}
+.xi-pop .xi-card__head{
+  flex:none; height:56px; margin:0 -24px; padding:0 14px 13px;
+  display:flex; align-items:flex-end; justify-content:flex-end;
+  border-bottom:1px solid rgba(255,255,255,.92);
+}
+.xi-pop .xi-card__head span{
+  font-size:15px; font-weight:700; line-height:1; color:#fff;
+  letter-spacing:-.01em; white-space:nowrap;
+}
+.xi-pop .xi-card__body{display:flex; flex-direction:column; flex:1; padding-top:14px}
+
+.xi-pop .xi-ttl{
+  margin:0; text-align:center; color:#fff;
+  font-size:25px; font-weight:800; line-height:1.13; letter-spacing:-.03em;
+}
+.xi-pop .xi-ttl>span{display:block}
+.xi-pop .xi-ttl__1{letter-spacing:.09em; text-indent:.09em}
+.xi-pop .xi-ttl em{font-style:normal; color:var(--xi-accent)}
+
+/* ---------- 카드 1 : 무상제공품목 ---------- */
+.xi-pop .xi-list{display:flex; flex-direction:column; gap:7px; margin-top:12px}
+.xi-pop .xi-list li{
+  display:flex; align-items:center;
+  min-height:40px; padding:0 12px;
+  border-radius:12px; background:var(--xi-sky);
+  font-size:16px; font-weight:800; letter-spacing:-.035em; color:var(--xi-ink);
+  white-space:nowrap; overflow:hidden;
+}
+.xi-pop .xi-list li:nth-child(even){background:var(--xi-cream)}
+.xi-pop .xi-list li span{
+  margin-left:4px; font-size:13px; font-weight:500; letter-spacing:-.02em; color:#22262c;
+}
+
+/* ---------- 카드 2 : 아파트 선택의 기준 ---------- */
+.xi-pop .xi-card--std .xi-card__body{padding-top:20px}
+.xi-pop .xi-std{display:flex; flex-direction:column; gap:12px; margin:auto 0}
+.xi-pop .xi-std li{
+  display:flex; align-items:center; gap:12px;
+  min-height:62px; padding:3px 14px 3px 3px;
+  border-radius:31px; background:#fff;
+}
+.xi-pop .xi-std .ic{
+  flex:none; width:56px; height:56px; border-radius:50%;
+  display:grid; place-items:center; color:#fff;
+}
+.xi-pop .xi-std .ic svg{width:38px; height:38px; display:block}
+.xi-pop .xi-std .ic svg *{
+  fill:none; stroke:currentColor; stroke-width:2.2;
+  stroke-linecap:round; stroke-linejoin:round;
+}
+.xi-pop .xi-std .ic svg .dot{fill:currentColor; stroke:none}
+.xi-pop .xi-std .ic--blue{background:var(--xi-blue)}
+.xi-pop .xi-std .ic--navy{background:var(--xi-navy2)}
+.xi-pop .xi-std b{
+  font-size:20px; font-weight:800; letter-spacing:-.035em; color:var(--xi-ink);
+  white-space:nowrap;
+}
+.xi-pop .xi-std b i{font-style:normal; color:var(--xi-accent2); margin-left:.2em}
+
+/* ---------- 하단 2분할 바 ---------- */
+.xi-pop .xi-card__bar{flex:none; display:flex; height:52px; margin-top:auto}
+.xi-pop .xi-btn{
+  flex:1 1 50%; min-width:0; border:0; margin:0; padding:0;
+  display:flex; align-items:center; justify-content:center; gap:7px;
+  color:#fff; font-family:inherit; font-size:15px; line-height:1; cursor:pointer;
+  transition:background .2s ease, filter .2s ease;
+}
+.xi-pop .xi-btn--hide{background:var(--xi-bar); font-weight:500; letter-spacing:-.02em}
+.xi-pop .xi-btn--hide:hover{background:#3c4047}
+.xi-pop .xi-btn--cta{
+  background:linear-gradient(180deg,#6a93b2 0%,#3f7aa5 55%,#29618c 100%);
+  font-size:16px; font-weight:700; letter-spacing:-.01em;
+}
+.xi-pop .xi-btn--cta:hover{filter:brightness(1.08)}
+.xi-pop .xi-btn--cta svg{width:17px; height:17px; flex:none}
+.xi-pop .xi-btn--cta svg *{
+  stroke:#fff; stroke-width:1.8; fill:none; stroke-linecap:round; stroke-linejoin:round;
+}
+.xi-pop .xi-btn--cta svg .fill{fill:#fff; stroke:none}
+.xi-pop .xi-btn:focus-visible{outline:2px solid #fff; outline-offset:-4px}
+
+/* ---------- 인디케이터 ---------- */
+.xi-pop .xi-pop__dots{display:flex; justify-content:center; align-items:center; gap:7px; padding:14px 0 2px}
+.xi-pop .xi-pop__dots button{
+  width:7px; height:7px; border-radius:50%; padding:0; border:0;
+  background:rgba(255,255,255,.42); cursor:pointer;
+  transition:width .25s ease, background .25s ease;
+}
+.xi-pop .xi-pop__dots button.on{width:20px; border-radius:4px; background:#fff}
+.xi-pop .xi-pop__dots[hidden]{display:none}
+
+@keyframes xi-fade{from{opacity:0}to{opacity:1}}
+@keyframes xi-up{from{opacity:0; transform:translateY(14px)}to{opacity:1; transform:none}}
+
+/* ---------- 가로 스와이프 캐러셀 ---------- */
+.xi-pop .xi-pop__stage{
+  display:flex; align-items:stretch; gap:12px;
+  overflow-x:auto; overflow-y:hidden;
+  scroll-snap-type:x mandatory;
+  -webkit-overflow-scrolling:touch;
+  padding:0 calc((100% - var(--xiw)) / 2);
+  scrollbar-width:none; -ms-overflow-style:none;
+  animation:xi-up .32s cubic-bezier(.2,.7,.2,1) both;
+}
+.xi-pop .xi-pop__stage::-webkit-scrollbar{display:none}
+
+/* ---------- 데스크톱: 2열 ---------- */
+@media (min-width:900px){
+  .xi-pop{--xiw:380px}
+  .xi-pop .xi-pop__stage{
+    overflow:visible; scroll-snap-type:none;
+    justify-content:center; align-items:stretch;
+    padding:0 24px; gap:22px;
+  }
+  .xi-pop .xi-slot{scroll-snap-align:none; padding-top:38px}
+  .xi-pop .xi-x{width:30px; height:30px}
+  .xi-pop .xi-card__frame{padding:0 26px 24px}
+  .xi-pop .xi-card__head{margin:0 -26px}
+  .xi-pop .xi-list li{min-height:42px; font-size:17px}
+  .xi-pop .xi-std li{min-height:64px}
+  .xi-pop .xi-pop__dots{display:none}
+}
+
+@media (max-width:359px){
+  .xi-pop{--xiw:calc(100vw - 24px)}
+  .xi-pop .xi-card__frame{padding:0 16px 16px}
+  .xi-pop .xi-card__head{margin:0 -16px}
+  .xi-pop .xi-list li{font-size:14.5px}
+  .xi-pop .xi-ttl{font-size:22px}
+  .xi-pop .xi-std b{font-size:17px}
+  .xi-pop .xi-std .ic{width:48px; height:48px}
+}
+
+@media (prefers-reduced-motion:reduce){
+  .xi-pop__bg,.xi-pop .xi-pop__stage{animation:none}
+}
