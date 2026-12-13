@@ -25,11 +25,14 @@
   };
 
   /* ── 유입경로 = 접속 도메인 + URL 파라미터 자동 기록 ──────────────
-     구글폼 [선택] '유입경로(자동)'에 "도메인 | utm_source·utm_medium·utm_campaign·n_media·n_keyword" 형식으로 전송합니다.
+     구글폼 [선택] '유입경로(자동)'에 "도메인 | utm_source·medium=cpc·media=27758·keyword=…" 형식으로 전송합니다.
      예) https://home.eruda.kr/?utm_source=cafe_powerlink -> "home.eruda.kr | cafe_powerlink"
      파라미터 없이 들어오면 "home.eruda.kr | 직접(링크)"(또는 유입 도메인 추정값). 같은 사이트 안에서는 30일간 값이 유지됩니다. */
   var SRC = (function () {
-    var PARAM_KEYS = ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term", "n_media", "n_keyword", "n_query"];
+    /* [파라미터, 표시 접두어] — utm_source는 값 그대로, 나머지는 뜻을 알 수 있게 접두어를 붙입니다. */
+    var PARAM_KEYS = [["utm_source", ""], ["utm_medium", "medium="], ["utm_campaign", "campaign="],
+                      ["utm_content", "content="], ["utm_term", "term="], ["n_media", "media="],
+                      ["n_keyword", "keyword="], ["n_query", "query="]];
     var STORE = "sgxi_src_v2";
     function clean(v, max) {
       return String(v == null ? "" : v).trim().slice(0, max || 32).replace(/[^0-9A-Za-z\uAC00-\uD7A3._\-]/g, "");
@@ -40,8 +43,9 @@
     var bits = [];
     try {
       var q = new URLSearchParams(location.search);
-      PARAM_KEYS.forEach(function (k) {
-        var v = clean(q.get(k), 32);
+      PARAM_KEYS.forEach(function (kv) {
+        var v = clean(q.get(kv[0]), 32);
+        v = v ? kv[1] + v : "";
         if (v && bits.indexOf(v) < 0) bits.push(v);
       });
     } catch (e2) {}
