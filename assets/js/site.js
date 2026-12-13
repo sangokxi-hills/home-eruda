@@ -24,32 +24,38 @@
     }
   };
 
-  /* 유입경로(UTM·Referrer) 자동 판별 */
+  /* ── 유입경로 = 접속 도메인 + URL 파라미터 자동 기록 ──────────────
+     구글폼 [선택] '유입경로(자동)'에 "도메인 | utm_source·utm_medium·utm_campaign·n_media·n_keyword" 형식으로 전송합니다.
+     예) https://home.eruda.kr/?utm_source=cafe_powerlink -> "home.eruda.kr | cafe_powerlink"
+     파라미터 없이 들어오면 "home.eruda.kr | 직접(링크)"(또는 유입 도메인 추정값). 같은 사이트 안에서는 30일간 값이 유지됩니다. */
   var SRC = (function () {
-    var UTM_KEYS = ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term", "c"];
-    var STORE = "sgxi_src_v1";
-    function clean(v) { return String(v || "").trim().slice(0, 48).replace(/[^0-9A-Za-z\uAC00-\uD7A3._\-]/g, ""); }
-    var utm = {};
+    var PARAM_KEYS = ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term", "n_media", "n_keyword", "n_query"];
+    var STORE = "sgxi_src_v2";
+    function clean(v, max) {
+      return String(v == null ? "" : v).trim().slice(0, max || 32).replace(/[^0-9A-Za-z\uAC00-\uD7A3._\-]/g, "");
+    }
+    var host = "";
+    try { host = String(location.hostname || "").replace(/^www\./, "").slice(0, 40); } catch (e) {}
+
+    var bits = [];
     try {
       var q = new URLSearchParams(location.search);
-      UTM_KEYS.forEach(function (k) { var v = clean(q.get(k)); if (v) utm[k] = v; });
-    } catch (e) { utm = {}; }
-    var stored = null;
-    try { stored = JSON.parse(localStorage.getItem(STORE) || "null"); } catch (e2) { stored = null; }
-    if (stored && (!stored.t || (Date.now() - stored.t) > 30 * 864e5)) stored = null;
+      PARAM_KEYS.forEach(function (k) {
+        var v = clean(q.get(k), 32);
+        if (v && bits.indexOf(v) < 0) bits.push(v);
+      });
+    } catch (e2) {}
 
-    var LABEL = {
-      naver: "네이버", google: "구글", instagram: "인스타그램", ig: "인스타그램",
-      fb: "인스타그램", facebook: "인스타그램", meta: "인스타그램",
-      daangn: "당근", karrot: "당근", kakao: "카카오톡", kakaotalk: "카카오톡",
-      qr: "QR", offline: "QR", youtube: "유튜브", yt: "유튜브",
-      blog: "블로그", press: "언론사", news: "언론사", sms: "문자", mms: "문자"
-    };
-    function fromSource(s) { var k = String(s || "").toLowerCase(); return LABEL[k] || clean(s); }
+    var stored = null;
+    try { stored = JSON.parse(localStorage.getItem(STORE) || "null"); } catch (e3) { stored = null; }
+    if (stored && (!stored.t || (Date.now() - stored.t) > 30 * 864e5)) stored = null;
+    if (stored && stored.host && stored.host !== host) stored = null;
+
     function fromRef(r) {
       if (!r) return "";
       var h = "";
       try { h = new URL(r).hostname.replace(/^www\./, ""); } catch (e) { return ""; }
+      if (h === host) return "";
       if (/(^|\.)naver\.com$|naver\.me$/.test(h)) return h.indexOf("blog.") === 0 ? "네이버블로그" : "네이버";
       if (/(^|\.)google\./.test(h)) return "구글";
       if (/(^|\.)instagram\.com$|(^|\.)facebook\.com$|fb\.me$/.test(h)) return "인스타그램";
@@ -60,22 +66,15 @@
       if (/(^|\.)daum\.net$|(^|\.)nate\.com$/.test(h)) return "다음";
       return h.slice(0, 24);
     }
-    var ch = utm.utm_source || utm.c, label = "", detail = "";
-    if (ch) {
-      label = fromSource(ch);
-      var bits = [];
-      ["utm_medium", "utm_campaign", "utm_content", "utm_term"].forEach(function (k) { if (utm[k]) bits.push(utm[k]); });
-      detail = bits.join("·");
-    } else if (stored && stored.label) {
-      label = stored.label; detail = stored.detail || "";
-    } else {
-      label = fromRef(document.referrer) || "직접(링크)";
-    }
-    var value = (label + (detail ? "·" + detail : "")).slice(0, 40);
+
+    var detail = bits.length ? bits.join("·") : "";
+    if (!detail) detail = (stored && stored.detail) ? stored.detail : (fromRef(document.referrer) || "직접(링크)");
+    var value = (host ? host + " | " : "") + detail;
+    value = value.slice(0, 90);
     try {
-      if (ch || !stored) localStorage.setItem(STORE, JSON.stringify({ label: label, detail: detail, utm: utm, t: Date.now() }));
-    } catch (e3) {}
-    return { value: value, label: label };
+      if (bits.length || !stored) localStorage.setItem(STORE, JSON.stringify({ host: host, detail: detail, t: Date.now() }));
+    } catch (e4) {}
+    return { value: value, host: host, detail: detail };
   })();
 
   function formBody(p) {
