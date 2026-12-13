@@ -48,6 +48,11 @@
         v = v ? kv[1] + v : "";
         if (v && bits.indexOf(v) < 0) bits.push(v);
       });
+      /* 예전 링크 호환: utm_source가 없으면 ?c= 값을 채널로 씁니다. */
+      if (!q.get("utm_source")) {
+        var cv = clean(q.get("c"), 32);
+        if (cv && bits.indexOf(cv) < 0) bits.unshift(cv);
+      }
     } catch (e2) {}
 
     var stored = null;
